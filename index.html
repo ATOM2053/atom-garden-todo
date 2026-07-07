@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบจัดการภารกิจแห่งเงา (Shadow Garden To-Do)</title>
+    <title>ระบบจัดการภารกิจแห่งเงา (Shadow Garden To-Do & Leveling)</title>
     <style>
         /* ==========================================================================
            CSS: ธีมแนวมิติแสงและเงา Soft Shadow (Shadow Garden Edition)
@@ -43,6 +43,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif, 'Mitr';
+            -webkit-tap-highlight-color: transparent;
         }
 
         body {
@@ -83,7 +84,7 @@
             gap: 10px;
         }
 
-        .theme-btn, .exit-trigger-btn {
+        .theme-btn, .mock-btn {
             background: var(--card-bg);
             border: none;
             color: var(--text-main);
@@ -96,12 +97,60 @@
             transition: 0.2s ease;
         }
 
-        .exit-trigger-btn {
-            color: #ef4444;
+        .mock-btn {
+            color: var(--gold-color);
+            border: 1px solid rgba(245, 158, 11, 0.3);
         }
 
-        .theme-btn:active, .exit-trigger-btn:active {
+        .theme-btn:active, .mock-btn:active {
             box-shadow: var(--shadow-inner);
+        }
+
+        /* 🎮 แถบเลเวลสะสมพลังงาน */
+        .level-panel {
+            background: var(--card-bg);
+            padding: 18px;
+            border-radius: 16px;
+            border: 1.5px solid var(--accent-color);
+            box-shadow: var(--shadow-card);
+            margin-bottom: 25px;
+        }
+
+        .level-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .level-badge {
+            background: var(--gold-color);
+            color: #111827;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 800;
+        }
+
+        .exp-text {
+            color: var(--text-sub);
+            font-size: 13px;
+        }
+
+        .exp-bar-bg {
+            height: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: var(--shadow-inner);
+        }
+
+        .exp-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-color), var(--gold-color));
+            transition: width 0.4s ease-out;
         }
 
         /* Dashboard */
@@ -177,25 +226,104 @@
             color: var(--text-sub);
         }
 
-        input, select {
-            background: var(--card-bg);
-            border: none;
-            color: var(--text-main);
+        /* 🔮 ช่อง Input สีม่วงอักษรทอง */
+        input {
+            background: #2e1065 !important; 
+            color: #f59e0b !important;       
+            font-weight: bold;
+            border: 2px solid #a855f7 !important; 
             padding: 12px;
             border-radius: 10px;
             outline: none;
-            box-shadow: var(--shadow-inner);
             font-size: 14px;
+            box-shadow: var(--shadow-inner);
+            transition: all 0.3s ease;
         }
 
-        /* 🔮 กล่องเลือกวันที่จำลองแบบใหม่ (แก้ปัญหาจอดำ/จอกลืนขอบขาว) */
-        .custom-date-input {
-            background: #2e1065 !important;
-            color: #f59e0b !important;
+        input::placeholder {
+            color: rgba(245, 158, 11, 0.5) !important; 
+        }
+
+        input:focus {
+            border-color: #f59e0b !important; 
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+        }
+
+        /* 👑 ระบบ Custom Dropdown (แก้ปัญหากล่องขาวบนมือถือ) */
+        .custom-select-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .custom-select-trigger {
+            background: #2e1065;
+            color: #f59e0b;
             font-weight: bold;
-            border: 1px solid #a855f7 !important;
+            border: 2px solid #a855f7;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 14px;
             cursor: pointer;
-            text-align: left;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-inner);
+            transition: all 0.3s ease;
+        }
+
+        .custom-select-trigger:after {
+            content: '▼';
+            font-size: 10px;
+            color: #f59e0b;
+            transition: transform 0.3s ease;
+        }
+
+        .custom-select-wrapper.open .custom-select-trigger:after {
+            transform: rotate(180deg);
+        }
+
+        /* 🔮 เมนูตัวเลือกสไตล์ปฏิทินเป๊ะๆ สีม่วงอักษรทอง */
+        .custom-options-menu {
+            position: absolute;
+            top: 105%;
+            left: 0;
+            right: 0;
+            background: #2e1065;
+            border: 2px solid #f59e0b; /* ขอบทองเหมือนปฏิทิน */
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+            z-index: 999;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .custom-select-wrapper.open .custom-options-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .custom-option {
+            padding: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            transition: 0.1s;
+            border-bottom: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        .custom-option:last-child {
+            border-bottom: none;
+        }
+
+        .custom-option:hover, .custom-option.selected {
+            background: #f59e0b;
+            color: #2e1065;
         }
 
         /* คัดกรอง */
@@ -264,7 +392,7 @@
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            border-top: 1px solid rgba(255,255,255,0.05);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
             padding-top: 12px;
         }
 
@@ -295,9 +423,7 @@
             transition: all 0.2s ease;
         }
 
-        /* ==========================================================================
-           🔮 NEW CUSTOM CALENDAR MODAL (ปฏิทินระบบเงา - ม่วงอักษรทองชัวร์ 100%)
-           ========================================================================== */
+        /* 🔮 ปฏิทินระบบเงา */
         .calendar-modal {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -309,10 +435,10 @@
         .calendar-modal.active { opacity: 1; pointer-events: auto; }
         
         .calendar-box {
-            background: #2e1065; /* พื้นหลังม่วงเข้มเวทมนตร์ */
+            background: #2e1065; 
             width: 90%; max-width: 340px;
             border-radius: 16px;
-            border: 2px solid #f59e0b; /* ขอบทอง */
+            border: 2px solid #f59e0b; 
             padding: 20px;
             color: #ffffff;
             box-shadow: 0 10px 30px rgba(0,0,0,0.5);
@@ -350,7 +476,7 @@
             margin-top: 15px; display: flex; justify-content: flex-end;
         }
 
-        /* กล่องแจ้งเตือนภัยจำลอง (แก้สารพัดบั๊ก Alert ขาวของระบบ) */
+        /* กล่องแจ้งเตือนภัยจำลอง */
         .alert-modal {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.7); display: flex; justify-content: center; align-items: center;
@@ -367,17 +493,17 @@
             font-weight: bold; border-radius: 6px; cursor: pointer;
         }
 
-        /* น้องแมวซ้ายบน */
+        /* 🐈 กล่องน้องแมวพูด */
         .cat-container {
             position: fixed; top: 15px; left: 15px; display: flex;
             flex-direction: column; align-items: flex-start; z-index: 1001; cursor: pointer;
         }
         .cat-bubble {
-            background: #1f2937; color: #f9fafb; padding: 10px 15px; border-radius: 12px;
-            font-size: 12px; max-width: 190px; margin-bottom: 8px;
-            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3); opacity: 0;
-            transform: translateY(-10px); transition: all 0.3s ease; pointer-events: none;
-            font-weight: bold; border: 1.5px solid #f59e0b; 
+            background: #2e1065; color: #f59e0b; padding: 12px 16px; border-radius: 14px;
+            font-size: 13px; max-width: 220px; margin-bottom: 8px;
+            box-shadow: 0 4px 15px rgba(168, 85, 247, 0.5); opacity: 0;
+            transform: translateY(-10px); transition: opacity 0.5s ease, transform 0.5s ease; pointer-events: none;
+            font-weight: bold; border: 2px solid #f59e0b; line-height: 1.4;
         }
         .cat-bubble.show { opacity: 1; transform: translateY(0); }
         .cat-avatar {
@@ -395,7 +521,7 @@
 <body>
 
     <div class="cat-container" onclick="meowTalk()">
-        <div class="cat-bubble" id="catBubble">เหมียว~ แก้บั๊กตัวหนังสือหายให้แล้วนะนุด!</div>
+        <div class="cat-bubble" id="catBubble">เหมียว~ ปรับระบบสีป๊อปอัปให้เป็นสีม่วงเข้มอักษรทองหมดแล้วนะนุด! ไม่ขาวกวนใจแล้ว!</div>
         <div class="cat-avatar">🐈</div>
     </div>
 
@@ -403,9 +529,21 @@
         <header>
             <h1>ภารกิจในเงามืด <span>🔮🕶️</span></h1>
             <div class="header-actions">
+                <button class="mock-btn" onclick="spawnGlitchTask()">🔮 ร่ายมนตร์สร้างภารกิจเสริม</button>
                 <button class="theme-btn" onclick="toggleTheme()">สลับโหมดสายตา</button>
             </div>
         </header>
+
+        <!-- ระบบเกจเลเวลและแต้มสะสมพลังงาน -->
+        <div class="level-panel">
+            <div class="level-status">
+                <div>🌌 ระดับพลังโค้ด: <span id="levelDisplay" class="level-badge">LV. 1</span></div>
+                <div id="expDisplay" class="exp-text">EXP: 0 / 100</div>
+            </div>
+            <div class="exp-bar-bg">
+                <div id="expBarFill" class="exp-bar-fill"></div>
+            </div>
+        </div>
 
         <section class="dashboard">
             <div class="stat-box"><h3>งานทั้งหมดในเงา</h3><div class="count" id="countTotal">0</div></div>
@@ -427,19 +565,24 @@
                 </div>
                 <div class="form-group">
                     <label>สังกัดรายวิชา</label>
-                    <input type="text" id="inputSubject" placeholder="เช่น คณิตศาสตร์">
+                    <input type="text" id="inputSubject" placeholder="เช่น ประเทศกลุ่ม OPEC">
                 </div>
                 <div class="form-group">
-                    <label>เดดไลน์ส่งงาน (คลิกเลือกสีม่วงทอง)</label>
+                    <label>เดดไลน์ส่งงาน (คลิกเลือกปฏิทิน)</label>
                     <input type="text" id="inputDeadline" class="custom-date-input" readonly onclick="openCalendar()">
                 </div>
                 <div class="form-group">
                     <label>ระดับความเร่งด่วน</label>
-                    <select id="inputPriority">
-                        <option value="low">ต่ำ (ไม่รีบ)</option>
-                        <option value="medium" selected>ปานกลาง</option>
-                        <option value="high">สูง (ระดับวิกฤต!)</option>
-                    </select>
+                    <!-- Custom Dropdown แทนที่อันเดิม -->
+                    <div class="custom-select-wrapper" id="priorityWrapper">
+                        <div class="custom-select-trigger" onclick="toggleDropdown('priorityWrapper')">ปานกลาง</div>
+                        <div class="custom-options-menu">
+                            <div class="custom-option" data-value="low" onclick="selectDropdownOption('priorityWrapper', 'low', 'ต่ำ (ไม่รีบ)')">ต่ำ (ไม่รีบ)</div>
+                            <div class="custom-option selected" data-value="medium" onclick="selectDropdownOption('priorityWrapper', 'medium', 'ปานกลาง')">ปานกลาง</div>
+                            <div class="custom-option" data-value="high" onclick="selectDropdownOption('priorityWrapper', 'high', 'สูง (ระดับวิกฤต!)')">สูง (ระดับวิกฤต!)</div>
+                        </div>
+                        <input type="hidden" id="inputPriority" value="medium">
+                    </div>
                 </div>
             </div>
             <div class="btn-block" style="margin-top:20px;">
@@ -449,10 +592,46 @@
         </section>
 
         <section class="filter-section">
-            <div class="form-group"><label>🔍 ค้นหาชื่องาน</label><input type="text" id="filterSearch" placeholder="พิมพ์คีย์เวิร์ด..." oninput="renderApp()"></div>
-            <div class="form-group"><label>📚 กรองรายวิชา</label><select id="filterSubject" onchange="renderApp()"><option value="all">ทุกรายวิชา</option></select></div>
-            <div class="form-group"><label>⚙️ สถานะ</label><select id="filterStatus" onchange="renderApp()"><option value="all">ทุกสถานะ</option><option value="todo">ยังไม่ทำ</option><option value="doing">กำลังปั่น</option><option value="done">สำเร็จแล้ว</option></select></div>
-            <div class="form-group"><label>🔥 ความโหด</label><select id="filterPriority" onchange="renderApp()"><option value="all">ทุกระดับ</option><option value="low">ต่ำ</option><option value="medium">ปานกลาง</option><option value="high">สูง</option></select></div>
+            <div class="form-group">
+                <label>🔍 ค้นหาชื่องาน</label>
+                <input type="text" id="filterSearch" placeholder="พิมพ์คีย์เวิร์ด..." oninput="renderApp()">
+            </div>
+            <div class="form-group">
+                <label>📚 กรองรายวิชา</label>
+                <div class="custom-select-wrapper" id="filterSubjectWrapper">
+                    <div class="custom-select-trigger" onclick="toggleDropdown('filterSubjectWrapper')">ทุกรายวิชา</div>
+                    <div class="custom-options-menu" id="filterSubjectMenu">
+                        <div class="custom-option selected" data-value="all" onclick="selectDropdownOption('filterSubjectWrapper', 'all', 'ทุกรายวิชา'); renderApp();">ทุกรายวิชา</div>
+                    </div>
+                    <input type="hidden" id="filterSubject" value="all">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>⚙️ สถานะ</label>
+                <div class="custom-select-wrapper" id="filterStatusWrapper">
+                    <div class="custom-select-trigger" onclick="toggleDropdown('filterStatusWrapper')">ทุกสถานะ</div>
+                    <div class="custom-options-menu">
+                        <div class="custom-option selected" data-value="all" onclick="selectDropdownOption('filterStatusWrapper', 'all', 'ทุกสถานะ'); renderApp();">ทุกสถานะ</div>
+                        <div class="custom-option" data-value="todo" onclick="selectDropdownOption('filterStatusWrapper', 'todo', 'ยังไม่ทำ'); renderApp();">ยังไม่ทำ</div>
+                        <div class="custom-option" data-value="doing" onclick="selectDropdownOption('filterStatusWrapper', 'doing', 'กำลังปั่น'); renderApp();">กำลังปั่น</div>
+                        <div class="custom-option" data-value="done" onclick="selectDropdownOption('filterStatusWrapper', 'done', 'สำเร็จแล้ว'); renderApp();">สำเร็จแล้ว</div>
+                    </div>
+                    <input type="hidden" id="filterStatus" value="all">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>🔥 ความโหด</label>
+                <div class="custom-select-wrapper" id="filterPriorityWrapper">
+                    <div class="custom-select-trigger" onclick="toggleDropdown('filterPriorityWrapper')">ทุกระดับ</div>
+                    <div class="custom-options-menu">
+                        <div class="custom-option selected" data-value="all" onclick="selectDropdownOption('filterPriorityWrapper', 'all', 'ทุกระดับ'); renderApp();">ทุกระดับ</div>
+                        <div class="custom-option" data-value="low" onclick="selectDropdownOption('filterPriorityWrapper', 'low', 'ต่ำ'); renderApp();">ต่ำ</div>
+                        <div class="custom-option" data-value="medium" onclick="selectDropdownOption('filterPriorityWrapper', 'medium', 'ปานกลาง'); renderApp();">ปานกลาง</div>
+                        <div class="custom-option" data-value="high" onclick="selectDropdownOption('filterPriorityWrapper', 'high', 'สูง'); renderApp();">สูง</div>
+                    </div>
+                    <input type="hidden" id="filterPriority" value="all">
+                </div>
+            </div>
         </section>
 
         <div class="clear-container">
@@ -462,6 +641,7 @@
         <main class="task-list" id="taskListContainer"></main>
     </div>
 
+    <!-- หน้าต่างปฏิทิน -->
     <div class="calendar-modal" id="calModal">
         <div class="calendar-box">
             <div class="cal-header">
@@ -479,6 +659,7 @@
         </div>
     </div>
 
+    <!-- หน้าต่างแจ้งเตือน -->
     <div class="alert-modal" id="alertModal">
         <div class="alert-box">
             <div class="alert-msg" id="alertMsgText">แจ้งเตือน</div>
@@ -489,25 +670,69 @@
     <script>
         let taskList = JSON.parse(localStorage.getItem('my_tasks_data')) || [];
         
-        // ตัวแปรปฏิทินระบบเงา
+        let userLevel = parseInt(localStorage.getItem('shadow_user_level')) || 1;
+        let userExp = parseInt(localStorage.getItem('shadow_user_exp')) || 0;
+        
         let currentCalDate = new Date();
-        let selectedDateStr = new Date().toISOString().split('T')[0]; // ค่าเริ่มต้นวันนี้
+        let selectedDateStr = new Date().toISOString().split('T')[0];
+        let catTimer = null; 
 
         const thMonths = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+        
         const catQuotes = [
-            "แก้ปัญหาตัวหนังสือหายให้แล้วนะเหมียว! ปฏิทินรอบนี้อ่านง่ายชัดเจนแน่นอน!",
-            "นุด! ดองงานไว้ระวังโดนเจ็ดเงาลงทัณฑ์นะเหมียว!",
-            "เดดไลน์สีแดงเถือกแล้วนุดดดด!! วิ่งสิวิ่ง!"
+            "💡 วิธีบันทึกงาน: พิมพ์ชื่อภารกิจและวิชา เลือกเดดไลน์ แล้วกดปุ่มสีม่วง 'บันทึกข้อมูลเข้าสู่มิติเงา' ได้เลยเหมียว!",
+            "💡 วิธีเปลี่ยนสถานะงาน: เมื่อปั่นงานเสร็จ ให้กดปุ่มสีน้ำเงิน '🔄 เปลี่ยนสถานะ' เพื่อเปลี่ยนจากดอง เป็นกำลังปั่น หรือสำเร็จสิ้น เพื่อรับ +40 EXP นะนุด!",
+            "💡 วิธีแก้ไข/ลบงาน: ถ้าพิมพ์ผิด ให้กดปุ่มสีเหลือง 'แก้ไข' ข้อมูลจะเด้งกลับไปที่ฟอร์มด้านบนเพื่อร่ายมนตร์ทับ หรือจะกดปุ่มสีแดงเพื่อลบก็ได้เหมียว!",
+            "💡 วิธีคัดกรองงาน: ถ้างานเยอะเกินไป ให้ใช้ช่องคัดกรองด้านล่างเพื่อพิมพ์ค้นหาชื่อ หรือกรองดูเฉพาะรายวิชาเด่น ๆ ได้เลยนุด!",
+            "สีม่วงอักษรทองหล่อเท่สะกดสายตาแบบนี้สิ ถึงจะคู่ควรกับความจ๊าบของนุด! 🔮👑",
+            "เดดไลน์สีแดงวิกฤตเริ่มโผล่มาแล้วนะ แอบหนีไปเล่นเกมขับรถหรืออู้อยู่รึเปล่าน่ะเหมียว!? 🚗💨",
+            "ปั่นงานให้เสร็จแล้วเคลียร์แต้มอัปเลเวลให้หล่อเท่กันเถอะนุด!",
+            "กดคลิกที่ตัวเหมียวตรงนี้ได้ตลอดเวลาเลยนะ เดี๋ยวเหมียวจะสุ่มเคล็ดลับวิชาให้ฟังอีก!",
+            "ถ้าอยากล้างการบ้านที่เสร็จแล้วออกไปให้หมดตา ให้เลื่อนลงไปกดปุ่ม '🧹 ล้างขยะงาน' ด้านล่างได้เลยเหมียว"
         ];
 
         window.onload = function() {
             document.getElementById('inputDeadline').value = selectedDateStr;
             renderApp();
             populateSubjectFilter();
-            setTimeout(() => { triggerCatBubble("ปรับปรุงระบบปฏิทินใหม่หมดจด อ่านออกชัวร์เหมียว! 🔮✨"); }, 1000);
+            updateLevelUI();
+            
+            // ปิด Dropdown เมื่อคลิกที่อื่นบนหน้าจอ
+            window.addEventListener('click', function(e) {
+                if (!e.target.closest('.custom-select-wrapper')) {
+                    document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+                }
+            });
+
+            setTimeout(() => { triggerCatBubble("ยินดีต้อนรับสู่อาณาจักรเงาเหมียว! 🔮 ข้าน้อยแปลงโฉม Dropdown ทุกกล่องให้กลายเป็นสีม่วงทองตรงธีมเรียบร้อยแล้วครับ!"); }, 800);
         };
 
-        // --- ระบบปฏิทินสร้างเองไร้บั๊กมือถือ ---
+        // 👑 ฟังก์ชันจัดการ Custom Dropdown
+        function toggleDropdown(wrapperId) {
+            const wrapper = document.getElementById(wrapperId);
+            const isOpen = wrapper.classList.contains('open');
+            
+            // ปิด Dropdown อันอื่นก่อนเปิดอันนี้
+            document.querySelectorAll('.custom-select-wrapper').forEach(w => w.classList.remove('open'));
+            
+            if (!isOpen) {
+                wrapper.classList.add('open');
+            }
+        }
+
+        function selectDropdownOption(wrapperId, value, text) {
+            const wrapper = document.getElementById(wrapperId);
+            wrapper.querySelector('.custom-select-trigger').innerText = text;
+            wrapper.querySelector('input[type="hidden"]').value = value;
+            
+            wrapper.querySelectorAll('.custom-option').forEach(opt => {
+                opt.classList.remove('selected');
+                if(opt.getAttribute('data-value') === value) opt.classList.add('selected');
+            });
+            
+            wrapper.classList.remove('open');
+        }
+
         function openCalendar() {
             currentCalDate = new Date(selectedDateStr || new Date());
             renderCalendarStructure();
@@ -540,20 +765,17 @@
             const container = document.getElementById('calDaysContainer');
             container.innerHTML = '';
             
-            // ช่องว่างวันแรกของเดือน
             for(let i = 0; i < firstDayIndex; i++) {
                 const emptyCell = document.createElement('div');
                 emptyCell.className = 'cal-day-cell empty';
                 container.appendChild(emptyCell);
             }
             
-            // ใส่เลขวัน
             for(let day = 1; day <= lastDay; day++) {
                 const dayCell = document.createElement('div');
                 dayCell.className = 'cal-day-cell';
                 dayCell.innerText = day;
                 
-                // แปลงฟอร์แมตเปรียบเทียบ
                 const currentStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
                 if(currentStr === selectedDateStr) {
                     dayCell.classList.add('selected');
@@ -568,7 +790,6 @@
             }
         }
 
-        // --- ระบบแจ้งเตือน Custom Alert ---
         function customAlert(text) {
             document.getElementById('alertMsgText').innerText = text;
             document.getElementById('alertModal').classList.add('active');
@@ -577,7 +798,6 @@
             document.getElementById('alertModal').classList.remove('active');
         }
 
-        // --- ฟังก์ชันแอปพลิเคชันหลัก ---
         function meowTalk() {
             const randomIndex = Math.floor(Math.random() * catQuotes.length);
             triggerCatBubble(catQuotes[randomIndex]);
@@ -587,7 +807,14 @@
             const bubble = document.getElementById('catBubble');
             bubble.innerText = text;
             bubble.classList.add('show');
-            setTimeout(() => { bubble.classList.remove('show'); }, 4000);
+            
+            if (catTimer) {
+                clearTimeout(catTimer);
+            }
+            
+            catTimer = setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 5000);
         }
 
         function handleSaveTask() {
@@ -606,9 +833,11 @@
 
             if (editIndex === "") {
                 taskList.push(taskObj);
+                triggerCatBubble("📥 จารึกแผนงานใหม่ลงสู่หอคอยมิติเงาเรียบร้อยแล้วเหมียว!");
             } else {
                 taskObj.status = taskList[editIndex].status;
                 taskList[editIndex] = taskObj;
+                triggerCatBubble("🔮 ปรับเปลี่ยนกระแสพลังงานและแก้ไขงานเรียบร้อยเหมียว!");
             }
 
             updateLocalStorageAndRefresh();
@@ -626,7 +855,10 @@
             document.getElementById('inputSubject').value = '';
             selectedDateStr = new Date().toISOString().split('T')[0];
             document.getElementById('inputDeadline').value = selectedDateStr;
-            document.getElementById('inputPriority').value = 'medium';
+            
+            // Reset Custom Priority Dropdown
+            selectDropdownOption('priorityWrapper', 'medium', 'ปานกลาง');
+            
             document.getElementById('taskEditIndex').value = '';
             document.getElementById('formTitle').innerText = 'จารึกแผนภารกิจใหม่';
             document.getElementById('saveBtn').innerText = 'บันทึกข้อมูลเข้าสู่มิติเงา';
@@ -639,42 +871,116 @@
             document.getElementById('inputSubject').value = task.subject;
             selectedDateStr = task.deadline;
             document.getElementById('inputDeadline').value = task.deadline;
-            document.getElementById('inputPriority').value = task.priority;
+            
+            // Set Custom Priority Dropdown on Edit
+            let prioText = 'ปานกลาง';
+            if(task.priority === 'low') prioText = 'ต่ำ (ไม่รีบ)';
+            if(task.priority === 'high') prioText = 'สูง (ระดับวิกฤต!)';
+            selectDropdownOption('priorityWrapper', task.priority, prioText);
+
             document.getElementById('taskEditIndex').value = originalIndex;
             document.getElementById('formTitle').innerText = '🔮 กำลังปรับแก้กระแสเวทมนตร์';
             document.getElementById('saveBtn').innerText = 'ร่ายมนตร์บันทึกทับ';
             document.getElementById('cancelBtn').style.display = 'inline-block';
             document.getElementById('formTitle').scrollIntoView({ behavior: 'smooth' });
+            triggerCatBubble("📝 ย้ายข้อมูลขึ้นไปที่ฟอร์มด้านบนแล้วนุด แก้ไขเสร็จอย่าลืมกดปุ่มบันทึกทับนะ!");
         }
 
         function deleteTask(originalIndex) {
             taskList.splice(originalIndex, 1);
             updateLocalStorageAndRefresh();
-            triggerCatBubble("ลบภารกิจเรียบร้อยแล้วเหมียว!");
+            triggerCatBubble("🗑️ สลายภารกิจนี้ให้หายไปในความมืดเรียบร้อยเหมียว!");
         }
 
         function cycleTaskStatus(originalIndex) {
             const currentStatus = taskList[originalIndex].status;
-            if (currentStatus === 'todo') taskList[originalIndex].status = 'doing';
-            else if (currentStatus === 'doing') taskList[originalIndex].status = 'done';
-            else taskList[originalIndex].status = 'todo';
+            let nextStatus = 'todo';
+            
+            if (currentStatus === 'todo') {
+                nextStatus = 'doing';
+                triggerCatBubble("⏳ เปลี่ยนสถานะเป็น 'กำลังปั่น'! สู้เขานะนุด อย่าเพิ่งอู้นะ!");
+            } else if (currentStatus === 'doing') {
+                nextStatus = 'done';
+                gainExp(40);
+            } else {
+                nextStatus = 'todo';
+                triggerCatBubble("🔄 ย้ายงานกลับมาดองเค็มไว้ที่สถานะ 'ยังไม่ทำ' ใหม่เหมียว");
+            }
+            
+            taskList[originalIndex].status = nextStatus;
             updateLocalStorageAndRefresh();
+        }
+
+        function gainExp(amount) {
+            userExp += amount;
+            if (userExp >= 100) {
+                userLevel++;
+                userExp = userExp - 100;
+                setTimeout(() => {
+                    customAlert(`🎉 ยินดีด้วยนุด! เลเวลอัปข้ามขีดจำกัดเป็น LV. ${userLevel} แล้วเหมียว! พลังรหัสลับ Code แข็งแกร่งขึ้น!`);
+                }, 400);
+                triggerCatBubble(`🌟 พลังระเบิด! เลเวลอัปเป็น LV. ${userLevel} แล้วเก่งมากนุด!`);
+            } else {
+                triggerCatBubble(`🎉 ภารกิจสำเร็จสิ้น! ได้รับแต้มพลังงาน +${amount} EXP เหมียว!`);
+            }
+            localStorage.setItem('shadow_user_level', userLevel);
+            localStorage.setItem('shadow_user_exp', userExp);
+            updateLevelUI();
+        }
+
+        function updateLevelUI() {
+            document.getElementById('expBarFill').style.width = userExp + "%";
+            document.getElementById('expDisplay').innerText = `EXP: ${userExp} / 100`;
+            document.getElementById('levelDisplay').innerText = `LV. ${userLevel}`;
+        }
+
+        function poolGlitchTask() {
+            const glitchTitles = [
+                "ถอดรหัสลับพล็อตแอนิเมชันรหัสสลับพลิกมิติ",
+                "ทำลายบั๊กโมเดล 3D วัยรุ่นชุดนอนม่วงซิ่งรถ",
+                "ท่องจำสูตรกลอนคำคล้องจองภาษาอังกฤษ 50 คำ"
+            ];
+            const glitchSubjects = ["อนิเมะศึกษา", "มิติ 3D เกมมิ่ง", "รหัสวิชาช่วยชีวิต"];
+            
+            const randTitle = glitchTitles[Math.floor(Math.random() * glitchTitles.length)];
+            const randSub = glitchSubjects[Math.floor(Math.random() * glitchSubjects.length)];
+            
+            const taskObj = {
+                title: `[GLITCH] ${randTitle}`,
+                subject: randSub,
+                deadline: new Date().toISOString().split('T')[0],
+                priority: 'high',
+                status: 'todo'
+            };
+            
+            taskList.push(taskObj);
+            updateLocalStorageAndRefresh();
+            triggerCatBubble("💥 บั๊กลึกลับปะทุ! เกิดภารกิจเร่งด่วนในมิติเงาแล้วนุด!");
         }
 
         function clearCompletedTasks() {
             taskList = taskList.filter(task => task.status !== 'done');
             updateLocalStorageAndRefresh();
-            triggerCatBubble("กวาดล้างขยะเรียบร้อย!");
+            triggerCatBubble("🧹 กวาดล้างขยะงานที่ทำเสร็จแล้วออกไปจากหน้าจอเรียบร้อย!");
         }
 
         function populateSubjectFilter() {
-            const selectFilter = document.getElementById('filterSubject');
-            const savedValue = selectFilter.value;
+            const menu = document.getElementById('filterSubjectMenu');
+            const currentSelected = document.getElementById('filterSubject').value;
             const subjects = [...new Set(taskList.map(t => t.subject))];
-            let optionsHTML = '<option value="all">ทุกรายวิชา</option>';
-            subjects.forEach(sub => { optionsHTML += `<option value="${sub}">${sub}</option>`; });
-            selectFilter.innerHTML = optionsHTML;
-            selectFilter.value = savedValue;
+            
+            let html = `<div class="custom-option ${currentSelected === 'all' ? 'selected' : ''}" data-value="all" onclick="selectDropdownOption('filterSubjectWrapper', 'all', 'ทุกรายวิชา'); renderApp();">ทุกรายวิชา</div>`;
+            
+            subjects.forEach(sub => {
+                html += `<div class="custom-option ${currentSelected === sub ? 'selected' : ''}" data-value="${sub}" onclick="selectDropdownOption('filterSubjectWrapper', '${sub}', '${sub}'); renderApp();">${sub}</div>`;
+            });
+            
+            menu.innerHTML = html;
+            
+            // ป้องกันค่าหายถ้าวิชานั้นไม่มีอยู่แล้ว
+            if(currentSelected !== 'all' && !subjects.includes(currentSelected)) {
+                selectDropdownOption('filterSubjectWrapper', 'all', 'ทุกรายวิชา');
+            }
         }
 
         function renderApp() {
@@ -780,6 +1086,10 @@
             const currentTheme = document.documentElement.getAttribute('data-theme');
             if (currentTheme === 'light') document.documentElement.setAttribute('data-theme', 'dark');
             else document.documentElement.setAttribute('data-theme', 'light');
+        }
+        
+        function spawnGlitchTask() {
+            poolGlitchTask();
         }
     </script>
 </body>
